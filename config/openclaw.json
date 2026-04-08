@@ -1,0 +1,52 @@
+{
+  "gateway": {
+    "bind": "loopback",
+    "port": 8765,
+    "auth": {
+      "enabled": true,
+      "tokenRequired": true
+    }
+  },
+  "llm": {
+    "provider": "anthropic",
+    "model": "claude-sonnet-4-6",
+    "fallbackModel": "claude-haiku-4-5"
+  },
+  "channels": {
+    "telegram": {
+      "enabled": false,
+      "dmPolicy": "pairing",
+      "allowFrom": [],
+      "rateLimit": {
+        "enabled": true,
+        "maxMessages": 10,
+        "windowMs": 60000
+      }
+    }
+  },
+  "skills": {
+    "autoUpdate": false,
+    "allowedDomains": [],
+    "blockedDomains": []
+  },
+  "security": {
+    "auditOnStartup": true,
+    "sandboxMode": true,
+    "redactSecrets": true,
+    "disableBonjour": true,
+    "sessionIsolation": true,
+    "execPolicy": "deny"
+  },
+  "filesystem": {
+    "workspace": "~/.openclaw/workspace",
+    "allowedPaths": ["~/.openclaw/workspace"],
+    "deniedPaths": ["/etc", "/usr", "/System"]
+  },
+  "logging": {
+    "level": "info",
+    "maxSize": "10M",
+    "maxFiles": 7,
+    "redactKeys": true
+  },
+  "cron": []
+}
