@@ -32,7 +32,8 @@ Plus:
 | macOS | 15+ (Sequoia or later) |
 | Access | Admin privileges |
 | API Key | One LLM key (Anthropic, OpenAI, or Google) |
-| Telegram | Account for bot communication |
+| Telegram | Account for bot communication (optional) |
+| Discord | Account for bot communication (optional) |
 
 ## Quick Start
 
@@ -55,8 +56,11 @@ make all
 # Configure API keys (required)
 make setup-keys ANTHROPIC_KEY=sk-ant-xxx TAVILY_KEY=tvly-xxx TELEGRAM_TOKEN=123456:ABC
 
-# Configure Telegram (required for Telegram integration)
+# Configure Telegram (optional)
 make setup-telegram TELEGRAM_USER_ID=123456789
+
+# Configure Discord (optional)
+make setup-discord DISCORD_TOKEN=MTk4Nj... DISCORD_CLIENT_ID=123456...
 
 # Optional: Set up daily briefing
 make setup-briefing BRIEFING_TIME=07:00
@@ -83,16 +87,19 @@ bash scripts/setup-keys.sh --anthropic "sk-ant-xxx" --tavily "tvly-xxx" --telegr
 # 5. Set up Telegram with allowlist
 bash scripts/setup-telegram.sh --user-id 123456789 --enable --allowlist
 
-# 6. Install daemon (auto-start on boot)
+# 6. Set up Discord (optional)
+bash scripts/setup-discord.sh --bot-token "MTk4Nj..." --client-id "123456..." --enable
+
+# 7. Install daemon (auto-start on boot)
 sudo -u openclaw -i bash $(pwd)/scripts/install-daemon.sh
 
-# 7. Install verified skills
+# 8. Install verified skills
 sudo -u openclaw -i bash $(pwd)/scripts/install-skills.sh
 
-# 8. Verify everything
+# 9. Verify everything
 sudo -u openclaw -i bash $(pwd)/scripts/verify.sh
 
-# 9. Optional: daily briefing at 7am weekdays
+# 10. Optional: daily briefing at 7am weekdays
 bash scripts/setup-briefing.sh --time 07:00 --days weekdays
 ```
 
@@ -106,6 +113,7 @@ bash scripts/setup-briefing.sh --time 07:00 --days weekdays
 | `make harden` | Apply security hardening |
 | `make setup-keys` | Configure API keys |
 | `make setup-telegram` | Configure Telegram integration |
+| `make setup-discord` | Configure Discord integration |
 | `make install-daemon` | Install and start daemon |
 | `make install-skills` | Install recommended skills |
 | `make verify` | Verify installation |
@@ -128,7 +136,7 @@ bash scripts/setup-briefing.sh --time 07:00 --days weekdays
 | User | Dedicated non-admin `openclaw` account |
 | Network | Loopback only (127.0.0.1) |
 | Auth | Token-based gateway |
-| DMs | Allowlist (only your Telegram ID) |
+| DMs | Allowlist (Telegram) or guild-restricted (Discord) |
 | Sessions | Per-channel-peer isolation |
 | Filesystem | Workspace-only access |
 | Exec | Deny by default |
@@ -153,6 +161,7 @@ openclaw-setup/
     ├── harden.sh                  # Security hardening + config
     ├── setup-keys.sh              # API key configuration (non-interactive)
     ├── setup-telegram.sh          # Telegram bot + allowlist (non-interactive)
+    ├── setup-discord.sh           # Discord bot configuration (non-interactive)
     ├── install-daemon.sh          # launchd daemon setup
     ├── install-skills.sh          # Install verified skills
     ├── setup-briefing.sh          # Daily briefing (non-interactive)
@@ -169,6 +178,8 @@ openclaw-setup/
 | `TAVILY_API_KEY` | Yes | Tavily API key for web search (tvly-...) |
 | `TELEGRAM_BOT_TOKEN` | No | Telegram bot token from @BotFather |
 | `TELEGRAM_USER_ID` | No | Your Telegram numeric ID from @userinfobot |
+| `DISCORD_BOT_TOKEN` | No | Discord bot token from Developer Portal |
+| `DISCORD_CLIENT_ID` | No | Discord application client ID |
 
 *At least one LLM API key is required.
 
@@ -214,6 +225,7 @@ Always run `openclaw security audit --deep` after installing new skills.
 | Permission errors | Verify running as correct user: `sudo -u openclaw -i` |
 | API key errors | Check `.env` file: `cat ~/.openclaw/.env` |
 | Telegram not responding | Verify bot token and user ID in config |
+| Discord not responding | Verify bot token, client ID, and bot invite |
 | Skills failing | Run `make audit` to check for issues |
 
 ```bash
