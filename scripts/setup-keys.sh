@@ -23,11 +23,12 @@ usage() {
     echo "  --google KEY       Google API key (AIza...)"
     echo "  --tavily KEY       Tavily API key (tvly-...)"
     echo "  --telegram TOKEN   Telegram bot token"
+    echo "  --discord TOKEN    Discord bot token"
     echo "  --user USER        Target user (default: openclaw)"
     echo "  --help             Show this help message"
     echo ""
     echo "Example:"
-    echo "  $0 --anthropic sk-ant-xxx --tavily tvly-xxx --telegram 123456:ABC"
+    echo "  $0 --anthropic sk-ant-xxx --tavily tvly-xxx --telegram 123456:ABC --discord MTk4NjIy..."
     exit 0
 }
 
@@ -38,6 +39,7 @@ OPENAI_KEY=""
 GOOGLE_KEY=""
 TAVILY_KEY=""
 TELEGRAM_TOKEN=""
+DISCORD_TOKEN=""
 
 # Parse arguments
 while [[ $# -gt 0 ]]; do
@@ -60,6 +62,10 @@ while [[ $# -gt 0 ]]; do
             ;;
         --telegram)
             TELEGRAM_TOKEN="$2"
+            shift 2
+            ;;
+        --discord)
+            DISCORD_TOKEN="$2"
             shift 2
             ;;
         --user)
@@ -128,6 +134,11 @@ if [[ -n "$TELEGRAM_TOKEN" ]]; then
     log_info "Added Telegram bot token."
 fi
 
+if [[ -n "$DISCORD_TOKEN" ]]; then
+    ENV_CONTENT+="DISCORD_BOT_TOKEN=$DISCORD_TOKEN"$'\n'
+    log_info "Added Discord bot token."
+fi
+
 # Write .env file
 log_info "Writing .env file..."
 echo -n "$ENV_CONTENT" > "$ENV_FILE"
@@ -151,3 +162,4 @@ echo "Keys configured:"
 [[ -n "$GOOGLE_KEY" ]] && echo "  - GOOGLE_API_KEY"
 [[ -n "$TAVILY_KEY" ]] && echo "  - TAVILY_API_KEY"
 [[ -n "$TELEGRAM_TOKEN" ]] && echo "  - TELEGRAM_BOT_TOKEN"
+[[ -n "$DISCORD_TOKEN" ]] && echo "  - DISCORD_BOT_TOKEN"

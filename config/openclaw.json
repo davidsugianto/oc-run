@@ -22,6 +22,18 @@
         "maxMessages": 10,
         "windowMs": 60000
       }
+    },
+    "discord": {
+      "enabled": false,
+      "clientId": "",
+      "guildId": "",
+      "rateLimit": {
+        "enabled": true,
+        "maxMessages": 10,
+        "windowMs": 60000
+      },
+      "allowedChannels": [],
+      "allowedRoles": []
     }
   },
   "skills": {

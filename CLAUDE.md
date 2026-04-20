@@ -143,7 +143,58 @@ Replace `<USER_ID_HERE>` with the numeric ID the user provides.
 
 ---
 
-## Step 6: Install Daemon
+## Step 6: Discord Setup (Optional)
+
+**IMPORTANT: Do NOT run setup-discord.sh interactively** — use the non-interactive version with command-line arguments.
+
+Ask the user in chat for:
+1. Discord bot token (from Discord Developer Portal)
+2. Discord application client ID
+3. (Optional) Discord server/guild ID if they want to restrict to one server
+
+**Discord Bot Setup Instructions for the user:**
+1. Go to https://discord.com/developers/applications
+2. Create a new application
+3. Navigate to "Bot" section and create a bot
+4. Copy the bot token
+5. Navigate to "General Information" and copy the Application ID (client ID)
+6. Enable "Message Content Intent" in the Bot section (required for reading messages)
+7. Use OAuth2 > URL Generator to invite the bot:
+   - Scopes: `bot`, `applications.commands`
+   - Permissions: Send Messages, Read Message History, Use Slash Commands
+
+Then configure Discord directly:
+```bash
+sudo chflags nouchg /Users/openclaw/.openclaw/openclaw.json
+
+# Add bot token to .env
+sudo -u openclaw -i bash -c 'echo "DISCORD_BOT_TOKEN=<TOKEN_FROM_USER>" >> /Users/openclaw/.openclaw/.env'
+
+# Configure Discord channel
+sudo -u openclaw -i bash -c "jq '.channels.discord.enabled = true | .channels.discord.clientId = \"<CLIENT_ID_FROM_USER>\"' \
+  /Users/openclaw/.openclaw/openclaw.json > /tmp/oc-tmp.json \
+  && mv /tmp/oc-tmp.json /Users/openclaw/.openclaw/openclaw.json \
+  && chmod 600 /Users/openclaw/.openclaw/openclaw.json"
+
+# Optional: Restrict to specific server/guild
+sudo -u openclaw -i bash -c "jq '.channels.discord.guildId = \"<GUILD_ID_FROM_USER>\"' \
+  /Users/openclaw/.openclaw/openclaw.json > /tmp/oc-tmp.json \
+  && mv /tmp/oc-tmp.json /Users/openclaw/.openclaw/openclaw.json \
+  && chmod 600 /Users/openclaw/.openclaw/openclaw.json"
+
+sudo chflags uchg /Users/openclaw/.openclaw/openclaw.json
+```
+
+After configuration, provide the user with the invite URL:
+```
+https://discord.com/api/oauth2/authorize?client_id=<CLIENT_ID>&permissions=2048&scope=bot%20applications.commands
+```
+
+**Check online:** Search for "OpenClaw Discord integration" with the current year to confirm configuration format.
+
+---
+
+## Step 7: Install Daemon
 
 Run `scripts/install-daemon.sh` — it:
 - Copies the launchd plist from `config/ai.openclaw.gateway.plist`
@@ -162,7 +213,7 @@ sudo -u openclaw openclaw status
 
 ---
 
-## Step 7: Install Skills
+## Step 8: Install Skills
 
 Run `scripts/install-skills.sh` — it installs the recommended safe skill set:
 
@@ -193,7 +244,7 @@ Install only what they need. Each additional skill increases attack surface.
 
 ---
 
-## Step 8: Verify Everything
+## Step 9: Verify Everything
 
 Run `scripts/verify.sh` — it checks:
 - OpenClaw version is latest and patched
@@ -225,12 +276,19 @@ sudo chflags uchg /Users/openclaw/.openclaw/openclaw.json
 
 ---
 
-## Step 9: Test It
+## Step 10: Test It
 
-**Tell the user to test these in Telegram** (Claude Code cannot interact with Telegram directly):
+**Tell the user to test these in Telegram or Discord** (Claude Code cannot interact with these platforms directly):
 
+**Telegram tests:**
 1. Open Telegram and message the bot: "Hello, are you running?"
 2. Complete the pairing process if prompted (enter the 6-digit code shown in the logs)
+3. Send: "What time is it?"
+4. Send: "Search the web for today's top tech news"
+
+**Discord tests:**
+1. Open Discord and navigate to a channel where the bot is present
+2. Mention the bot or use a slash command: "Hello, are you running?"
 3. Send: "What time is it?"
 4. Send: "Search the web for today's top tech news"
 
@@ -241,7 +299,7 @@ sudo -u openclaw -i tail -50 /Users/openclaw/.openclaw/logs/openclaw-error.log
 
 ---
 
-## Step 10: Daily Briefing (Optional)
+## Step 11: Daily Briefing (Optional)
 
 **IMPORTANT: Do NOT run setup-briefing.sh** — it uses interactive `read` prompts.
 

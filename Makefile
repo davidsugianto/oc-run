@@ -1,7 +1,7 @@
 # OpenClaw E2E Setup Makefile
 # Usage: make [target]
 
-.PHONY: all prerequisites create-user harden setup-keys setup-telegram install-daemon install-skills verify setup-briefing clean uninstall help update
+.PHONY: all prerequisites create-user harden setup-keys setup-telegram setup-discord install-daemon install-skills verify setup-briefing clean uninstall help update
 
 # Default target
 all: prerequisites create-user harden install-daemon install-skills verify
@@ -13,7 +13,8 @@ all: prerequisites create-user harden install-daemon install-skills verify
 	@echo "Next steps:"
 	@echo "  1. Configure API keys: make setup-keys ANTHROPIC_KEY=xxx TAVILY_KEY=xxx"
 	@echo "  2. Configure Telegram:  make setup-telegram TELEGRAM_USER_ID=123456789"
-	@echo "  3. Test the agent:      openclaw status"
+	@echo "  3. Configure Discord:   make setup-discord DISCORD_TOKEN=xxx DISCORD_CLIENT_ID=xxx"
+	@echo "  4. Test the agent:      openclaw status"
 	@echo ""
 
 # Step 1: Install prerequisites
@@ -50,24 +51,35 @@ ifndef TELEGRAM_USER_ID
 endif
 	bash scripts/setup-telegram.sh --user-id "$(TELEGRAM_USER_ID)" --enable --allowlist
 
-# Step 6: Install daemon
+# Step 6: Setup Discord
+setup-discord:
+	@echo "[Step 6] Configuring Discord..."
+ifndef DISCORD_TOKEN
+	$(error DISCORD_TOKEN is required)
+endif
+ifndef DISCORD_CLIENT_ID
+	$(error DISCORD_CLIENT_ID is required)
+endif
+	bash scripts/setup-discord.sh --bot-token "$(DISCORD_TOKEN)" --client-id "$(DISCORD_CLIENT_ID)" $(if $(DISCORD_GUILD_ID),--guild-id "$(DISCORD_GUILD_ID)") --enable
+
+# Step 7: Install daemon
 install-daemon:
-	@echo "[Step 6] Installing daemon..."
+	@echo "[Step 7] Installing daemon..."
 	sudo -u openclaw -i bash $(PWD)/scripts/install-daemon.sh
 
-# Step 7: Install skills
+# Step 8: Install skills
 install-skills:
-	@echo "[Step 7] Installing skills..."
+	@echo "[Step 8] Installing skills..."
 	sudo -u openclaw -i bash $(PWD)/scripts/install-skills.sh
 
-# Step 8: Verify installation
+# Step 9: Verify installation
 verify:
-	@echo "[Step 8] Verifying installation..."
+	@echo "[Step 9] Verifying installation..."
 	sudo -u openclaw -i bash $(PWD)/scripts/verify.sh
 
-# Step 10: Setup daily briefing
+# Step 11: Setup daily briefing
 setup-briefing:
-	@echo "[Step 10] Configuring daily briefing..."
+	@echo "[Step 11] Configuring daily briefing..."
 ifndef BRIEFING_TIME
 	BRIEFING_TIME="07:00"
 endif
@@ -144,6 +156,7 @@ help:
 	@echo "  harden           - Apply security hardening"
 	@echo "  setup-keys       - Configure API keys (requires ANTHROPIC_KEY, TAVILY_KEY)"
 	@echo "  setup-telegram   - Configure Telegram (requires TELEGRAM_USER_ID)"
+	@echo "  setup-discord    - Configure Discord (requires DISCORD_TOKEN, DISCORD_CLIENT_ID)"
 	@echo "  install-daemon   - Install and start the daemon"
 	@echo "  install-skills   - Install recommended skills"
 	@echo "  verify           - Verify installation"
@@ -166,4 +179,5 @@ help:
 	@echo "Examples:"
 	@echo "  make setup-keys ANTHROPIC_KEY=sk-ant-xxx TAVILY_KEY=tvly-xxx"
 	@echo "  make setup-telegram TELEGRAM_USER_ID=123456789"
+	@echo "  make setup-discord DISCORD_TOKEN=MTk4Nj... DISCORD_CLIENT_ID=123456..."
 	@echo "  make setup-briefing BRIEFING_TIME=08:00"

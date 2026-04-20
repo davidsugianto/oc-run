@@ -173,6 +173,34 @@ else
     log_warn "Cannot check DM policy (jq not installed or config missing)"
 fi
 
+# Check 6b: Discord configuration (if enabled)
+echo ""
+log_info "Check 6b: Discord channel configuration"
+if [[ -f "$CONFIG_FILE" ]] && command -v jq &> /dev/null; then
+    DISCORD_ENABLED=$(jq -r '.channels.discord.enabled' "$CONFIG_FILE" 2>/dev/null || echo "false")
+    if [[ "$DISCORD_ENABLED" == "true" ]]; then
+        DISCORD_CLIENT_ID=$(jq -r '.channels.discord.clientId' "$CONFIG_FILE" 2>/dev/null || echo "")
+        if [[ -n "$DISCORD_CLIENT_ID" && "$DISCORD_CLIENT_ID" != "null" && "$DISCORD_CLIENT_ID" != "" ]]; then
+            log_pass "Discord is enabled with client ID configured"
+            ((CHECKS_PASSED++))
+        else
+            log_fail "Discord is enabled but client ID is not configured"
+            ((CHECKS_FAILED++))
+        fi
+        # Check if bot token exists in .env
+        if [[ -f "$ENV_FILE" ]] && grep -q "DISCORD_BOT_TOKEN=" "$ENV_FILE" 2>/dev/null; then
+            log_pass "Discord bot token found in .env"
+        else
+            log_warn "Discord bot token not found in .env"
+        fi
+    else
+        log_info "Discord channel is not enabled (skipping)"
+        ((CHECKS_PASSED++))
+    fi
+else
+    log_warn "Cannot check Discord configuration (jq not installed or config missing)"
+fi
+
 # Check 7: No plaintext secrets in config
 echo ""
 log_info "Check 7: No plaintext secrets in config files"
